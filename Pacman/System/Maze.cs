@@ -1,0 +1,170 @@
+﻿
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace PacMan
+{
+    public class Maze
+    {
+        private const int TileSize = 24;
+
+        private Texture2D _pixel;
+        private Texture2D _mazePathTexture;
+        private Vector2 _origin;
+
+        public List<Wall> Walls { get; private set; }
+        public List<Pellet> Pellets { get; private set; }
+
+        private string[] _map =
+        {
+            "###################",
+            "#o.......#.......o#",
+            "#.##.###.#.###.##.#",
+            "#.##.###.#.###.##.#",
+            "#.................#",
+            "#.##.#.#####.#.##.#",
+            "#....#...#...#....#",
+            "####.###.#.###.####",
+            "####.#.......#.####",
+            "####.#.#...#.#.####",
+            "#......#####......#",
+            "####.#.......#.####",
+            "####.#.#####.#.####",
+            "#........#........#",
+            "#.##.###.#.###.##.#",
+            "#..#...........#..#",
+            "##.#.#.#####.#.#.##",
+            "#....#...#...#....#",
+            "#.######.#.######.#",
+            "#o...............o#",
+            "###################"
+        };
+
+        public Maze(Texture2D pixel, Texture2D mazePathTexture, Vector2 origin)
+        {
+            _pixel = pixel;
+            _mazePathTexture = mazePathTexture;
+            _origin = origin;
+
+            Walls = new List<Wall>();
+            Pellets = new List<Pellet>();
+
+            CreateMap();
+        }
+
+        private void CreateMap()
+        {
+            for (int y = 0; y < _map.Length; y++)
+            {
+                for (int x = 0; x < _map[y].Length; x++)
+                {
+                    Vector2 position = new Vector2(
+                        _origin.X + x * TileSize,
+                        _origin.Y + y * TileSize
+                    );
+
+                    if (_map[y][x] == '#')
+                    {
+                        Walls.Add(new Wall(position, TileSize, _pixel));
+                    }
+                    else if (_map[y][x] == '.')
+                    {
+                        Pellets.Add(new NormalPellet(position + new Vector2(9, 9), _pixel));
+                    }
+                    else if (_map[y][x] == 'o')
+                    {
+                        Pellets.Add(new SpecialPellet(position + new Vector2(6, 6), _pixel));
+                    }
+                }
+            }
+        }
+
+        public Vector2 GetTilePosition(int x, int y, int width, int height)
+        {
+            return new Vector2( _origin.X + x * TileSize + (TileSize - width) / 2f, _origin.Y + y * TileSize + (TileSize - height) / 2f);
+        }
+
+        public bool IsAlignedX(Vector2 position, int width)
+        {
+            float center = position.X + width / 2f;
+            float tile = (center - _origin.X) / TileSize - 0.5f;
+
+            // Use a smaller tolerance than Pac-Man's movement per frame.
+            return Math.Abs(tile - Math.Round(tile)) * TileSize < 1f;
+        }
+
+        public bool IsAlignedY(Vector2 position, int height)
+        {
+            float center = position.Y + height / 2f;
+            float tile = (center - _origin.Y) / TileSize - 0.5f;
+
+            // Use a smaller tolerance than Pac-Man's movement per frame.
+            return Math.Abs(tile - Math.Round(tile)) * TileSize < 1f;
+        }
+
+        public bool IsAtTileCenter(Vector2 position, int width, int height)
+        {
+            return IsAlignedX(position, width) && IsAlignedY(position, height);
+        }
+
+        public Vector2 SnapX(Vector2 position, int width)
+        {
+            float center = position.X + width / 2f;
+            float tile = (center - _origin.X) / TileSize - 0.5f;
+
+            position.X = _origin.X + ((float)Math.Round(tile) + 0.5f) * TileSize - width / 2f;
+
+            return position;
+        }
+
+        public Vector2 SnapY(Vector2 position, int height)
+        {
+            float center = position.Y + height / 2f;
+            float tile = (center - _origin.Y) / TileSize - 0.5f;
+
+            position.Y = _origin.Y + ((float)Math.Round(tile) + 0.5f) * TileSize - height / 2f;
+
+            return position;
+        }
+
+        public Vector2 SnapToGrid(Vector2 position, int width, int height)
+        {
+            position = SnapX(position, width);
+            position = SnapY(position, height);
+
+            return position;
+        }
+
+        public bool CanMove(Rectangle bounds)
+        {
+            foreach (Wall wall in Walls)
+            {
+                if (bounds.Intersects(wall.Bounds))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public void Draw(SpriteBatch spriteBatch)
+        {
+            Rectangle mazeBounds = new Rectangle((int)_origin.X, (int)_origin.Y, _map[0].Length * TileSize, _map.Length * TileSize);
+
+            // Draw the complete 76x84 image across the 456x504 maze.
+            spriteBatch.Draw(_mazePathTexture, mazeBounds, Color.White);
+
+            foreach (Wall wall in Walls)
+                wall.Draw(spriteBatch);
+
+            foreach (Pellet pellet in Pellets)
+            {
+                if (pellet.IsActive)
+                    pellet.Draw(spriteBatch);
+            }
+        }
+    }
+}
