@@ -29,6 +29,24 @@ namespace PacMan
 
         private Vector2 _playerStart;
 
+        private readonly float[] _ghostScatterTimers =
+        {
+    50f,
+    62.5f,
+    75f,
+    87.5f
+};
+
+        private readonly float[] _ghostScatterRemaining =
+        {
+    0f,
+    0f,
+    0f,
+    0f
+};
+
+        private const float ScatterDuration = 5f;
+
         public PlayScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture)
         {
             _screenManager = screenManager;
@@ -45,12 +63,31 @@ namespace PacMan
             _player = new Player(_playerStart, _pacmanTexture);
 
             _ghosts = new List<Ghost>
-            {
-                new Ghost(_maze.GetTilePosition(9, 8, 24, 24), _ghostTexture, 0),
-                new Ghost(_maze.GetTilePosition(8, 9, 24, 24), _ghostTexture, 1),
-                new Ghost(_maze.GetTilePosition(9, 9, 24, 24), _ghostTexture, 2),
-                new Ghost(_maze.GetTilePosition(10, 9, 24, 24), _ghostTexture, 3)
-            };
+{
+    new Ghost(
+        _maze.GetTilePosition(9, 8, 24, 24),
+        _ghostTexture,
+        0,
+        _maze.GetTilePosition(1, 1, 24, 24)),
+
+    new Ghost(
+        _maze.GetTilePosition(8, 9, 24, 24),
+        _ghostTexture,
+        1,
+        _maze.GetTilePosition(17, 1, 24, 24)),
+
+    new Ghost(
+        _maze.GetTilePosition(9, 9, 24, 24),
+        _ghostTexture,
+        2,
+        _maze.GetTilePosition(1, 19, 24, 24)),
+
+    new Ghost(
+        _maze.GetTilePosition(10, 9, 24, 24),
+        _ghostTexture,
+        3,
+        _maze.GetTilePosition(17, 19, 24, 24))
+};
         }
 
         public override void Update(GameTime gameTime)
@@ -67,17 +104,41 @@ namespace PacMan
 
             _player.Update(gameTime, _maze);
 
-            if (_frightenedTimer > 0)
+            if (_frightenedTimer > 0f)
             {
                 _frightenedTimer -= deltaTime;
 
-                if (_frightenedTimer < 0)
-                    _frightenedTimer = 0;
+                if (_frightenedTimer < 0f)
+                    _frightenedTimer = 0f;
             }
 
-            foreach (Ghost ghost in _ghosts)
+            for (int i = 0; i < _ghosts.Count; i++)
             {
-                ghost.Move(gameTime, _player, _maze, _frightenedTimer > 0);
+                if (_ghostScatterRemaining[i] > 0f)
+                {
+                    _ghostScatterRemaining[i] -= deltaTime;
+                }
+                else
+                {
+                    _ghostScatterTimers[i] -= deltaTime;
+
+                    if (_ghostScatterTimers[i] <= 0f)
+                    {
+                        _ghostScatterRemaining[i] = ScatterDuration;
+                        _ghostScatterTimers[i] = 50f;
+                    }
+                }
+
+                bool scheduledScatter =
+                    _ghostScatterRemaining[i] > 0f;
+
+                _ghosts[i].Move(
+                    gameTime,
+                    _player,
+                    _maze,
+                    _ghosts[0],
+                    _frightenedTimer > 0f,
+                    scheduledScatter);
             }
 
             CollectPellets();
@@ -102,7 +163,14 @@ namespace PacMan
                     _score += pellet.Points;
 
                     if (pellet is SpecialPellet)
+                    {
                         _frightenedTimer = FrightenedDuration;
+
+                        foreach (Ghost ghost in _ghosts)
+                        {
+                            ghost.BecomeFrightenedAgain();
+                        }
+                    }
                 }
             }
         }
@@ -116,7 +184,7 @@ namespace PacMan
 
                 if (_player.Bounds.Intersects(ghost.Bounds))
                 {
-                    if (_frightenedTimer > 0)
+                    if (_frightenedTimer > 0f && ghost.CanBeFrightened)
                     {
                         ghost.Eat();
                         _score += 200;
@@ -149,12 +217,25 @@ namespace PacMan
             _maze.Draw(spriteBatch);
             _player.Draw(spriteBatch);
 
+            bool frightenedBlink =
+                _frightenedTimer <= 2f &&
+                ((int)(_frightenedTimer * 10f) % 2 == 0);
+
             foreach (Ghost ghost in _ghosts)
             {
-                if (_frightenedTimer > 0 && !ghost.IsEaten)
+                bool showFrightened =
+                    _frightenedTimer > 0f &&
+                    !ghost.IsEaten &&
+                    ghost.CanBeFrightened;
+
+                if (showFrightened && (!frightenedBlink || ghost.IsImmuneToFrightened))
+                {
                     ghost.DrawFrightened(spriteBatch);
+                }
                 else
+                {
                     ghost.Draw(spriteBatch);
+                }
             }
 
             spriteBatch.DrawString(_font, "SCORE: " + _score, new Vector2(172, 20), Color.White);

@@ -13,6 +13,7 @@ namespace PacMan
         private Vector2 _direction = Vector2.Zero;
         private Vector2 _requestedDirection = Vector2.Zero;
         private Vector2 _facingDirection = Vector2.UnitX;
+        public Vector2 FacingDirection => _facingDirection;
 
         private float _animationTimer;
         private int _frame;
