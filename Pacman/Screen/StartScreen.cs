@@ -9,12 +9,13 @@ namespace PacMan
     {
         private ScreenManager _screenManager;
         private SpriteFont _font;
+        private Texture2D _gameOverTexture;
         private Texture2D _pacman;
         private Texture2D _ghosts;
         private Texture2D _pixel;
         private Texture2D _mazePathTexture;
 
-        public StartScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture)
+        public StartScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture, Texture2D gameOverTexture)
         {
             _screenManager = screenManager;
             _font = font;
@@ -22,13 +23,14 @@ namespace PacMan
             _ghosts = ghosts;
             _pixel = pixel;
             _mazePathTexture = mazePathTexture;
+            _gameOverTexture = gameOverTexture;
         }
 
         public override void Update(GameTime gameTime)
         {
             if (Keyboard.GetState().IsKeyDown(Keys.Enter))
             {
-                _screenManager.ChangeScreen(new PlayScreen(_screenManager, _font, _pacman, _ghosts, _pixel, _mazePathTexture));
+                _screenManager.ChangeScreen(new PlayScreen(_screenManager, _font, _pacman, _ghosts, _pixel, _mazePathTexture, _gameOverTexture));
             }
         }
 

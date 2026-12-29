@@ -135,6 +135,17 @@ namespace PacMan
             if (maze.CanMove(nextBounds))
             {
                 Position = nextPosition;
+
+                Vector2 teleportedPosition = Position;
+
+                if (maze.TryTeleport(
+                        ref teleportedPosition,
+                        Width,
+                        Height,
+                        _direction))
+                {
+                    Position = teleportedPosition;
+                }
             }
             else
             {

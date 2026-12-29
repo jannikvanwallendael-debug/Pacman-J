@@ -16,6 +16,7 @@ namespace PacMan
 
         public List<Wall> Walls { get; private set; }
         public List<Pellet> Pellets { get; private set; }
+        private readonly List<Point> _portals = new();
 
         private string[] _map =
         {
@@ -29,7 +30,7 @@ namespace PacMan
             "####.###.#.###.####",
             "####.#.......#.####",
             "####.#.#...#.#.####",
-            "#......#####......#",
+            "P......#####......P",
             "####.#.......#.####",
             "####.#.#####.#.####",
             "#........#........#",
@@ -76,6 +77,10 @@ namespace PacMan
                     else if (_map[y][x] == 'o')
                     {
                         Pellets.Add(new SpecialPellet(position + new Vector2(6, 6), _pixel));
+                    }
+                    else if (_map[y][x] == 'P')
+                    {
+                        _portals.Add(new Point(x, y));
                     }
                 }
             }
@@ -149,7 +154,62 @@ namespace PacMan
 
             return true;
         }
+        public bool TryTeleport(
+    ref Vector2 position,
+    int width,
+    int height,
+    Vector2 direction)
+        {
+            if (_portals.Count < 2 || direction.X == 0f)
+                return false;
 
+            Vector2 center =
+                position + new Vector2(width / 2f, height / 2f);
+
+            float leftBoundary = _origin.X;
+            float rightBoundary = _origin.X + _map[0].Length * TileSize;
+
+            Point? destination = null;
+
+            // Pac-Man exits through the left portal.
+            if (direction.X < 0f && center.X < leftBoundary)
+            {
+                foreach (Point portal in _portals)
+                {
+                    if (portal.X > 0)
+                    {
+                        destination = portal;
+                        break;
+                    }
+                }
+            }
+
+            // Pac-Man exits through the right portal.
+            if (direction.X > 0f && center.X > rightBoundary)
+            {
+                foreach (Point portal in _portals)
+                {
+                    if (portal.X == 0)
+                    {
+                        destination = portal;
+                        break;
+                    }
+                }
+            }
+
+            if (!destination.HasValue)
+                return false;
+
+            Point destinationTile = destination.Value;
+
+            position = GetTilePosition(
+                destinationTile.X,
+                destinationTile.Y,
+                width,
+                height);
+
+            return true;
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
             Rectangle mazeBounds = new Rectangle((int)_origin.X, (int)_origin.Y, _map[0].Length * TileSize, _map.Length * TileSize);

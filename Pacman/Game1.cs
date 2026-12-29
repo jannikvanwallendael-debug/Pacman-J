@@ -10,7 +10,7 @@ namespace PacMan
         private SpriteBatch _spriteBatch;
 
         private ScreenManager _screenManager;
-
+        private Texture2D _gameOverTexture;
         private Texture2D _pacmanTexture;
         private Texture2D _ghostTexture;
         private Texture2D _pixel;
@@ -40,6 +40,7 @@ namespace PacMan
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
+            _gameOverTexture = Content.Load<Texture2D>("gameOver");
 
             _pacmanTexture = Content.Load<Texture2D>("cedric");
             _ghostTexture = Content.Load<Texture2D>("ghosts");
@@ -51,7 +52,7 @@ namespace PacMan
 
             _screenManager = new ScreenManager(null);
 
-            _screenManager.ChangeScreen(new StartScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture));
+            _screenManager.ChangeScreen(new StartScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _gameOverTexture));
         }
 
         protected override void Update(GameTime gameTime)

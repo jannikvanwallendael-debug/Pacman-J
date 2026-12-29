@@ -16,6 +16,7 @@ namespace PacMan
         private Texture2D _ghostTexture;
         private Texture2D _pixel;
         private Texture2D _mazePathTexture;
+        private Texture2D _gameOverTexture;
 
         private Maze _maze;
         private Player _player;
@@ -47,7 +48,7 @@ namespace PacMan
 
         private const float ScatterDuration = 5f;
 
-        public PlayScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture)
+        public PlayScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture, Texture2D gameOverTexture)
         {
             _screenManager = screenManager;
             _font = font;
@@ -88,13 +89,14 @@ namespace PacMan
         3,
         _maze.GetTilePosition(17, 19, 24, 24))
 };
+            _gameOverTexture = gameOverTexture;
         }
 
         public override void Update(GameTime gameTime)
         {
             if (Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                _screenManager.ChangeScreen(new StartScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture));
+                _screenManager.ChangeScreen(new StartScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _gameOverTexture));
 
                 return;
             }
@@ -143,13 +145,7 @@ namespace PacMan
 
             CollectPellets();
             CheckGhostCollisions();
-
-            if (_maze.Pellets.All(p => !p.IsActive))
-            {
-                _screenManager.ChangeScreen(new GameOverScreen( _screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _score, "YOU WIN!"));
-            }
         }
-
         private void CollectPellets()
         {
             foreach (Pellet pellet in _maze.Pellets)
@@ -195,7 +191,17 @@ namespace PacMan
 
                         if (_lives <= 0)
                         {
-                            _screenManager.ChangeScreen(new GameOverScreen( _screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _score, "YOU DIED!"));
+                            _screenManager.ChangeScreen(
+                                new GameOverScreen(
+                                    _screenManager,
+                                    _font,
+                                    _pacmanTexture,
+                                    _ghostTexture,
+                                    _pixel,
+                                    _mazePathTexture,
+                                    _gameOverTexture,
+                                    _score,
+                                    "YOU DIED!"));
 
                             return;
                         }

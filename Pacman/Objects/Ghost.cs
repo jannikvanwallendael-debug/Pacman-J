@@ -118,6 +118,20 @@ namespace PacMan
                     _direction = Vector2.Zero;
                     _hasChosenAtCurrentTile = false;
                 }
+                else
+                {
+                    Vector2 teleportedPosition = Position;
+
+                    if (maze.TryTeleport(
+                            ref teleportedPosition,
+                            Width,
+                            Height,
+                            _direction))
+                    {
+                        Position = teleportedPosition;
+                        _hasChosenAtCurrentTile = false;
+                    }
+                }
             }
 
             if (!maze.IsAtTileCenter(Position, Width, Height))
