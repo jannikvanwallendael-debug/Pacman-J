@@ -144,6 +144,15 @@ namespace PacMan
             }
 
             CollectPellets();
+            if (_maze.Pellets.All(pellet => !pellet.IsActive))
+            {
+                _screenManager.ChangeScreen(
+                    new WinScreen(_screenManager, _font, _pacmanTexture,
+                        _ghostTexture, _pixel, _mazePathTexture,
+                        _gameOverTexture, _score));
+                return;
+            }
+            CheckGhostCollisions();
             CheckGhostCollisions();
         }
         private void CollectPellets()

@@ -19,7 +19,7 @@ namespace PacMan
 
         public override void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(_texture, Bounds, Color.DarkBlue);
+            spriteBatch.Draw(_texture, Bounds, Color.DarkRed);
         }
     }
 }
