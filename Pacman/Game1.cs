@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Media;
 
 namespace PacMan
 {
@@ -17,6 +18,7 @@ namespace PacMan
         private Texture2D _mazePathTexture;
 
         private SpriteFont _font;
+        private Song _backgroundMusic;
 
         public Game1()
         {
@@ -41,6 +43,9 @@ namespace PacMan
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _gameOverTexture = Content.Load<Texture2D>("gameOver");
+            _backgroundMusic = Content.Load<Song>("Background music");
+            MediaPlayer.IsRepeating = true;
+            MediaPlayer.Play(_backgroundMusic);
 
             _pacmanTexture = Content.Load<Texture2D>("cedric");
             _ghostTexture = Content.Load<Texture2D>("ghosts");
