@@ -24,15 +24,7 @@ namespace PacMan
         private bool _enteringName;
         private Keys[] _previousKeys = Array.Empty<Keys>();
 
-        public WinScreen(
-            ScreenManager screenManager,
-            SpriteFont font,
-            Texture2D pacman,
-            Texture2D ghosts,
-            Texture2D pixel,
-            Texture2D mazePathTexture,
-            Texture2D gameOverTexture,
-            int score)
+        public WinScreen(ScreenManager screenManager, SpriteFont font, Texture2D pacman, Texture2D ghosts, Texture2D pixel, Texture2D mazePathTexture, Texture2D gameOverTexture, int score)
         {
             _screenManager = screenManager;
             _font = font;
@@ -75,15 +67,11 @@ namespace PacMan
             {
                 if (IsNewKey(currentKeys, Keys.Enter))
                 {
-                    _screenManager.ChangeScreen(
-                        new PlayScreen(_screenManager, _font, _pacman, _ghosts,
-                            _pixel, _mazePathTexture, _gameOverTexture));
+                    _screenManager.ChangeScreen(new PlayScreen(_screenManager, _font, _pacman, _ghosts, _pixel, _mazePathTexture, _gameOverTexture));
                 }
                 else if (IsNewKey(currentKeys, Keys.Escape))
                 {
-                    _screenManager.ChangeScreen(
-                        new StartScreen(_screenManager, _font, _pacman, _ghosts,
-                            _pixel, _mazePathTexture, _gameOverTexture));
+                    _screenManager.ChangeScreen(new StartScreen(_screenManager, _font, _pacman, _ghosts, _pixel, _mazePathTexture, _gameOverTexture));
                 }
             }
 
@@ -92,14 +80,12 @@ namespace PacMan
 
         private bool IsNewKey(Keys[] currentKeys, Keys key)
         {
-            return Array.IndexOf(currentKeys, key) >= 0 &&
-                   Array.IndexOf(_previousKeys, key) < 0;
+            return Array.IndexOf(currentKeys, key) >= 0 && Array.IndexOf(_previousKeys, key) < 0;
         }
 
         private static char? GetCharacter(Keys key, KeyboardState keyboard)
         {
-            bool uppercase = keyboard.IsKeyDown(Keys.LeftShift) ||
-                            keyboard.IsKeyDown(Keys.RightShift);
+            bool uppercase = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
 
             if (key >= Keys.A && key <= Keys.Z)
             {
@@ -139,14 +125,9 @@ namespace PacMan
 
         public override void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.DrawString(
-                _font, "YOU WIN!", new Vector2(330, 200),
-                Color.Yellow, 0f, Vector2.Zero, 2f,
-                SpriteEffects.None, 0f);
+            spriteBatch.DrawString(_font, "YOU WIN!", new Vector2(330, 200), Color.Yellow, 0f, Vector2.Zero, 2f, SpriteEffects.None, 0f);
 
-            spriteBatch.DrawString(
-                _font, "FINAL SCORE: " + _score,
-                new Vector2(315, 300), Color.White);
+            spriteBatch.DrawString(_font, "FINAL SCORE: " + _score, new Vector2(315, 300), Color.White);
 
             if (_enteringName)
             {
@@ -158,13 +139,9 @@ namespace PacMan
             {
                 DrawHighScores(spriteBatch);
 
-                spriteBatch.DrawString(
-                    _font, "PRESS ENTER TO PLAY AGAIN",
-                    new Vector2(250, 540), Color.White);
+                spriteBatch.DrawString(_font, "PRESS ENTER TO PLAY AGAIN", new Vector2(250, 540), Color.White);
 
-                spriteBatch.DrawString(
-                    _font, "PRESS ESCAPE FOR MENU",
-                    new Vector2(275, 565), Color.White);
+                spriteBatch.DrawString(_font, "PRESS ESCAPE FOR MENU", new Vector2(275, 565), Color.White);
             }
         }
     }

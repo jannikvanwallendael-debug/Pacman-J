@@ -61,10 +61,7 @@ namespace PacMan
             {
                 for (int x = 0; x < _map[y].Length; x++)
                 {
-                    Vector2 position = new Vector2(
-                        _origin.X + x * TileSize,
-                        _origin.Y + y * TileSize
-                    );
+                    Vector2 position = new Vector2(_origin.X + x * TileSize, _origin.Y + y * TileSize);
 
                     if (_map[y][x] == '#')
                     {
@@ -154,17 +151,12 @@ namespace PacMan
 
             return true;
         }
-        public bool TryTeleport(
-    ref Vector2 position,
-    int width,
-    int height,
-    Vector2 direction)
+        public bool TryTeleport(ref Vector2 position, int width, int height, Vector2 direction)
         {
             if (_portals.Count < 2 || direction.X == 0f)
                 return false;
 
-            Vector2 center =
-                position + new Vector2(width / 2f, height / 2f);
+            Vector2 center = position + new Vector2(width / 2f, height / 2f);
 
             float leftBoundary = _origin.X;
             float rightBoundary = _origin.X + _map[0].Length * TileSize;
@@ -202,11 +194,7 @@ namespace PacMan
 
             Point destinationTile = destination.Value;
 
-            position = GetTilePosition(
-                destinationTile.X,
-                destinationTile.Y,
-                width,
-                height);
+            position = GetTilePosition(destinationTile.X, destinationTile.Y, width, height);
 
             return true;
         }

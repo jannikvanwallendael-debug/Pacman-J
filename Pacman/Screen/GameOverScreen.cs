@@ -88,14 +88,12 @@ namespace PacMan
 
         private bool IsNewKey(Keys[] currentKeys, Keys key)
         {
-            return Array.IndexOf(currentKeys, key) >= 0 &&
-                   Array.IndexOf(_previousKeys, key) < 0;
+            return Array.IndexOf(currentKeys, key) >= 0 && Array.IndexOf(_previousKeys, key) < 0;
         }
 
         private static char? GetCharacter(Keys key, KeyboardState keyboard)
         {
-            bool uppercase = keyboard.IsKeyDown(Keys.LeftShift) ||
-                            keyboard.IsKeyDown(Keys.RightShift);
+            bool uppercase = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
 
             if (key >= Keys.A && key <= Keys.Z)
             {
@@ -137,30 +135,14 @@ namespace PacMan
         {
             if (_message == "YOU DIED!")
             {
-                spriteBatch.Draw(
-                    _gameOverTexture,
-                    new Rectangle(0, 0, 800, 600),
-                    Color.White);
+                spriteBatch.Draw(_gameOverTexture, new Rectangle(0, 0, 800, 600), Color.White);
             }
             else
             {
-                spriteBatch.DrawString(
-                    _font,
-                    _message,
-                    new Vector2(330, 200),
-                    Color.Yellow,
-                    0f,
-                    Vector2.Zero,
-                    2f,
-                    SpriteEffects.None,
-                    0f);
+                spriteBatch.DrawString(_font, _message, new Vector2(330, 200), Color.Yellow, 0f, Vector2.Zero, 2f, SpriteEffects.None, 0f);
             }
 
-            spriteBatch.DrawString(
-                _font,
-                "FINAL SCORE: " + _score,
-                new Vector2(315, 300),
-                Color.White);
+            spriteBatch.DrawString(_font, "FINAL SCORE: " + _score, new Vector2(315, 300), Color.White);
 
             if (_enteringName)
             {
@@ -172,17 +154,9 @@ namespace PacMan
             {
                 DrawHighScores(spriteBatch);
 
-                spriteBatch.DrawString(
-                    _font,
-                    "PRESS ENTER TO PLAY AGAIN",
-                    new Vector2(250, 540),
-                    Color.White);
+                spriteBatch.DrawString(_font, "PRESS ENTER TO PLAY AGAIN", new Vector2(250, 540), Color.White);
 
-                spriteBatch.DrawString(
-                    _font,
-                    "PRESS ESCAPE FOR MENU",
-                    new Vector2(275, 565),
-                    Color.White);
+                spriteBatch.DrawString(_font, "PRESS ESCAPE FOR MENU", new Vector2(275, 565), Color.White);
             }
         }
     }

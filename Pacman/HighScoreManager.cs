@@ -10,33 +10,24 @@ namespace PacMan
 {
     public static class HighScoreManager
     {
-        private static readonly string FilePath =
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "PacMan",
-                "highscores.json");
+        private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PacMan", "highscores.json");
 
         public static List<HighScoreEntry> Entries { get; private set; } = Load();
 
         public static bool IsHighScore(int score)
         {
-            return Entries.Count < 10 ||
-                   score > Entries[^1].Score;
+            return Entries.Count < 10 || score > Entries[^1].Score;
         }
 
         public static void Add(string name, int score)
         {
             Entries.Add(new HighScoreEntry
             {
-                Name = string.IsNullOrWhiteSpace(name) ? "PLAYER" : name.Trim(),
+                Name = string.IsNullOrWhiteSpace(name) ? "PLAYER" : name.Trim().ToUpperInvariant(),
                 Score = score,
                 Date = DateTime.Now
             });
-
-            Entries = Entries
-                .OrderByDescending(entry => entry.Score)
-                .Take(10)
-                .ToList();
+            Entries = Entries.OrderByDescending(entry => entry.Score).Take(10).ToList();
 
             Save();
         }
@@ -49,8 +40,7 @@ namespace PacMan
             try
             {
                 string json = File.ReadAllText(FilePath);
-                return JsonSerializer.Deserialize<List<HighScoreEntry>>(json)
-                       ?? new List<HighScoreEntry>();
+                return JsonSerializer.Deserialize<List<HighScoreEntry>>(json) ?? new List<HighScoreEntry>();
             }
             catch (IOException)
             {

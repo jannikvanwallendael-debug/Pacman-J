@@ -138,11 +138,7 @@ namespace PacMan
 
                 Vector2 teleportedPosition = Position;
 
-                if (maze.TryTeleport(
-                        ref teleportedPosition,
-                        Width,
-                        Height,
-                        _direction))
+                if (maze.TryTeleport(ref teleportedPosition, Width, Height, _direction))
                 {
                     Position = teleportedPosition;
                 }

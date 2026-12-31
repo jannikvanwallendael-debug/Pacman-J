@@ -101,8 +101,7 @@ namespace PacMan
                 return;
             }
 
-            float deltaTime =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             _player.Update(gameTime, _maze);
 
@@ -131,25 +130,15 @@ namespace PacMan
                     }
                 }
 
-                bool scheduledScatter =
-                    _ghostScatterRemaining[i] > 0f;
+                bool scheduledScatter = _ghostScatterRemaining[i] > 0f;
 
-                _ghosts[i].Move(
-                    gameTime,
-                    _player,
-                    _maze,
-                    _ghosts[0],
-                    _frightenedTimer > 0f,
-                    scheduledScatter);
+                _ghosts[i].Move(gameTime, _player, _maze, _ghosts[0], _frightenedTimer > 0f, scheduledScatter);
             }
 
             CollectPellets();
             if (_maze.Pellets.All(pellet => !pellet.IsActive))
             {
-                _screenManager.ChangeScreen(
-                    new WinScreen(_screenManager, _font, _pacmanTexture,
-                        _ghostTexture, _pixel, _mazePathTexture,
-                        _gameOverTexture, _score));
+                _screenManager.ChangeScreen(new WinScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _gameOverTexture, _score));
                 return;
             }
             CheckGhostCollisions();
@@ -200,17 +189,7 @@ namespace PacMan
 
                         if (_lives <= 0)
                         {
-                            _screenManager.ChangeScreen(
-                                new GameOverScreen(
-                                    _screenManager,
-                                    _font,
-                                    _pacmanTexture,
-                                    _ghostTexture,
-                                    _pixel,
-                                    _mazePathTexture,
-                                    _gameOverTexture,
-                                    _score,
-                                    "YOU DIED!"));
+                            _screenManager.ChangeScreen(new GameOverScreen(_screenManager, _font, _pacmanTexture, _ghostTexture, _pixel, _mazePathTexture, _gameOverTexture, _score, "YOU DIED!"));
 
                             return;
                         }
@@ -232,16 +211,11 @@ namespace PacMan
             _maze.Draw(spriteBatch);
             _player.Draw(spriteBatch);
 
-            bool frightenedBlink =
-                _frightenedTimer <= 2f &&
-                ((int)(_frightenedTimer * 10f) % 2 == 0);
+            bool frightenedBlink = _frightenedTimer <= 2f && ((int)(_frightenedTimer * 10f) % 2 == 0);
 
             foreach (Ghost ghost in _ghosts)
             {
-                bool showFrightened =
-                    _frightenedTimer > 0f &&
-                    !ghost.IsEaten &&
-                    ghost.CanBeFrightened;
+                bool showFrightened = _frightenedTimer > 0f && !ghost.IsEaten && ghost.CanBeFrightened;
 
                 if (showFrightened && (!frightenedBlink || ghost.IsImmuneToFrightened))
                 {
@@ -255,7 +229,7 @@ namespace PacMan
 
             spriteBatch.DrawString(_font, "SCORE: " + _score, new Vector2(172, 20), Color.White);
 
-            spriteBatch.DrawString( _font, "LIVES: " + _lives, new Vector2(330, 20), Color.White);
+            spriteBatch.DrawString(_font, "LIVES: " + _lives, new Vector2(330, 20), Color.White);
 
             if (_frightenedTimer > 0)
             {

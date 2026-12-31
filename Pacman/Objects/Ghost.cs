@@ -32,8 +32,7 @@ namespace PacMan
         {
             IsImmuneToFrightened = false;
         }
-        public bool CanBeFrightened =>
-            !IsImmuneToFrightened;
+        public bool CanBeFrightened => !IsImmuneToFrightened;
         public Ghost(
             Vector2 position,
             Texture2D texture,
@@ -70,16 +69,9 @@ namespace PacMan
         {
         }
 
-        public void Move(
-            GameTime gameTime,
-            Player player,
-            Maze maze,
-            Ghost ghost1,
-            bool frightened,
-            bool scheduledScatter)
+        public void Move(GameTime gameTime, Player player, Maze maze, Ghost ghost1, bool frightened, bool scheduledScatter)
         {
-            float deltaTime =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             if (IsEaten)
             {
@@ -87,20 +79,14 @@ namespace PacMan
                 return;
             }
 
-            bool canUseFrightenedMode =
-                frightened && !IsImmuneToFrightened;
+            bool canUseFrightenedMode = frightened && !IsImmuneToFrightened;
 
             if (maze.IsAtTileCenter(Position, Width, Height)
                 && !_hasChosenAtCurrentTile)
             {
                 Position = maze.SnapToGrid(Position, Width, Height);
 
-                ChooseDirection(
-                    player,
-                    maze,
-                    ghost1,
-                    canUseFrightenedMode,
-                    scheduledScatter);
+                ChooseDirection(player, maze, ghost1, canUseFrightenedMode, scheduledScatter);
 
                 _hasChosenAtCurrentTile = true;
             }
@@ -122,11 +108,7 @@ namespace PacMan
                 {
                     Vector2 teleportedPosition = Position;
 
-                    if (maze.TryTeleport(
-                            ref teleportedPosition,
-                            Width,
-                            Height,
-                            _direction))
+                    if (maze.TryTeleport(ref teleportedPosition, Width, Height, _direction))
                     {
                         Position = teleportedPosition;
                         _hasChosenAtCurrentTile = false;
@@ -138,12 +120,7 @@ namespace PacMan
                 _hasChosenAtCurrentTile = false;
         }
 
-        private void ChooseDirection(
-            Player player,
-            Maze maze,
-            Ghost ghost1,
-            bool frightened,
-            bool scheduledScatter)
+        private void ChooseDirection(Player player, Maze maze, Ghost ghost1, bool frightened, bool scheduledScatter)
         {
             List<Vector2> possibleDirections = new()
             {
@@ -184,9 +161,7 @@ namespace PacMan
 
                 if (toCorner.LengthSquared() > 24f * 24f)
                 {
-                    _direction = GetDirectionTowards(
-                        toCorner,
-                        validDirections);
+                    _direction = GetDirectionTowards(toCorner, validDirections);
 
                     return;
                 }
@@ -198,26 +173,19 @@ namespace PacMan
             // A scheduled scatter has priority over normal chasing.
             if (scheduledScatter)
             {
-                _direction = GetDirectionToTarget(
-                    _cornerPosition,
-                    validDirections);
+                _direction = GetDirectionToTarget(_cornerPosition, validDirections);
 
                 return;
             }
 
             Vector2 targetPosition = GetChaseTarget(player, ghost1);
 
-            _direction = GetDirectionToTarget(
-                targetPosition,
-                validDirections);
+            _direction = GetDirectionToTarget(targetPosition, validDirections);
         }
 
         private Vector2 GetChaseTarget(Player player, Ghost ghost1)
         {
-            Vector2 playerCenter =
-                player.Position + new Vector2(
-                    player.Width / 2f,
-                    player.Height / 2f);
+            Vector2 playerCenter = player.Position + new Vector2(player.Width / 2f, player.Height / 2f);
 
             Vector2 facing = player.FacingDirection;
 
@@ -248,26 +216,21 @@ namespace PacMan
 
                     if (facing == new Vector2(0, -1))
                     {
-                        twoTilesAhead =
-                            playerCenter +
-                            new Vector2(-2 * 24, -2 * 24);
+                        twoTilesAhead = playerCenter + new Vector2(-2 * 24, -2 * 24);
                     }
                     else
                     {
-                        twoTilesAhead =
-                            playerCenter + facing * (2 * 24);
+                        twoTilesAhead = playerCenter + facing * (2 * 24);
                     }
 
                     // Continue in the opposite direction from Ghost 1.
-                    Vector2 oppositeVector =
-                        twoTilesAhead - ghost1.Center;
+                    Vector2 oppositeVector = twoTilesAhead - ghost1.Center;
 
                     return twoTilesAhead + oppositeVector;
 
                 case 3:
                     // Chase Pac-Man until Pac-Man is within eight tiles.
-                    float distanceSquared =
-                        Vector2.DistanceSquared(Center, playerCenter);
+                    float distanceSquared = Vector2.DistanceSquared(Center, playerCenter);
 
                     float eightTiles = 8 * 24;
 
@@ -281,20 +244,16 @@ namespace PacMan
             }
         }
 
-        private Vector2 GetDirectionToTarget(
-            Vector2 target,
-            List<Vector2> validDirections)
+        private Vector2 GetDirectionToTarget(Vector2 target, List<Vector2> validDirections)
         {
             Vector2 bestDirection = validDirections[0];
             float bestDistance = float.MaxValue;
 
             foreach (Vector2 direction in validDirections)
             {
-                Vector2 nextPosition =
-                    Center + direction * 24f;
+                Vector2 nextPosition = Center + direction * 24f;
 
-                float distance =
-                    Vector2.DistanceSquared(nextPosition, target);
+                float distance = Vector2.DistanceSquared(nextPosition, target);
 
                 if (distance < bestDistance)
                 {
@@ -306,9 +265,7 @@ namespace PacMan
             return bestDirection;
         }
 
-        private Vector2 GetDirectionTowards(
-            Vector2 targetVector,
-            List<Vector2> validDirections)
+        private Vector2 GetDirectionTowards(Vector2 targetVector, List<Vector2> validDirections)
         {
             Vector2 preferred;
 
@@ -331,8 +288,7 @@ namespace PacMan
             return validDirections[Random.Shared.Next(validDirections.Count)];
         }
 
-        private Vector2 GetClockwiseDirection(
-            List<Vector2> validDirections)
+        private Vector2 GetClockwiseDirection(List<Vector2> validDirections)
         {
             // Clockwise order: right, down, left, up.
             Vector2[] clockwise =
@@ -343,13 +299,11 @@ namespace PacMan
                 new Vector2(0, -1)
             };
 
-            int currentIndex =
-                Array.IndexOf(clockwise, _direction);
+            int currentIndex = Array.IndexOf(clockwise, _direction);
 
             for (int i = 1; i <= clockwise.Length; i++)
             {
-                Vector2 candidate =
-                    clockwise[(currentIndex + i) % clockwise.Length];
+                Vector2 candidate = clockwise[(currentIndex + i) % clockwise.Length];
 
                 if (validDirections.Contains(candidate))
                     return candidate;
@@ -362,8 +316,7 @@ namespace PacMan
         {
             const float EatenSpeed = 180f;
 
-            float deltaTime =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             Vector2 toSpawn = _startPosition - Position;
             float distance = toSpawn.Length();
@@ -381,9 +334,7 @@ namespace PacMan
                 return;
             }
 
-            Position += Vector2.Normalize(toSpawn) *
-                        EatenSpeed *
-                        deltaTime;
+            Position += Vector2.Normalize(toSpawn) * EatenSpeed * deltaTime;
         }
         public void BecomeFrightenedAgain()
         {
@@ -398,8 +349,7 @@ namespace PacMan
         {
             int frame = IsEaten ? 4 : ColorFrame;
 
-            Rectangle source =
-                new Rectangle(frame * 15, 0, 15, _texture.Height);
+            Rectangle source = new Rectangle(frame * 15, 0, 15, _texture.Height);
 
             spriteBatch.Draw(_texture, Bounds, source, Color.White);
         }
@@ -412,8 +362,7 @@ namespace PacMan
                 return;
             }
 
-            Rectangle source =
-                new Rectangle(5 * 15, 0, 15, _texture.Height);
+            Rectangle source = new Rectangle(5 * 15, 0, 15, _texture.Height);
 
             spriteBatch.Draw(_texture, Bounds, source, Color.White);
         }
