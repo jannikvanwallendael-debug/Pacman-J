@@ -98,7 +98,7 @@ namespace PacMan
                 Vector2 oldPosition = Position;
                 Position += _direction * _speed * deltaTime;
 
-                if (!maze.CanMove(Bounds))
+                if (maze.IsCollidingWithWall(this))
                 {
                     Position = oldPosition;
                     _direction = Vector2.Zero;
@@ -134,13 +134,12 @@ namespace PacMan
 
             foreach (Vector2 direction in possibleDirections)
             {
-                Rectangle nextBounds = new Rectangle(
-                    (int)(Position.X + direction.X * 2),
-                    (int)(Position.Y + direction.Y * 2),
-                    Width,
-                    Height);
+                Vector2 originalPosition = Position;
+                Position += direction * 2;
+                bool canMove = !maze.IsCollidingWithWall(this);
+                Position = originalPosition;
 
-                if (maze.CanMove(nextBounds))
+                if (canMove)
                     validDirections.Add(direction);
             }
 

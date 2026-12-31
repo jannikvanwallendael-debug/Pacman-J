@@ -58,7 +58,7 @@ namespace PacMan
             _pixel = pixel;
             _mazePathTexture = mazePathTexture;
 
-            _maze = new Maze(_pixel, mazePathTexture, new Vector2(172, 48));
+            _maze = new Maze(mazePathTexture, _pixel, new Vector2(172, 48));
 
             _playerStart = _maze.GetTilePosition(9, 15, 18, 18);
             _player = new Player(_playerStart, _pacmanTexture);
@@ -142,7 +142,6 @@ namespace PacMan
                 return;
             }
             CheckGhostCollisions();
-            CheckGhostCollisions();
         }
         private void CollectPellets()
         {
@@ -151,7 +150,7 @@ namespace PacMan
                 if (!pellet.IsActive)
                     continue;
 
-                if (_player.Bounds.Intersects(pellet.Bounds))
+                if (_player.IsCollidingWith(pellet))
                 {
                     pellet.IsActive = false;
                     _score += pellet.Points;
@@ -176,7 +175,7 @@ namespace PacMan
                 if (ghost.IsEaten)
                     continue;
 
-                if (_player.Bounds.Intersects(ghost.Bounds))
+                if (_player.IsCollidingWith(ghost))
                 {
                     if (_frightenedTimer > 0f && ghost.CanBeFrightened)
                     {

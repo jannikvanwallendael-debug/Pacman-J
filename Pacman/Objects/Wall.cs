@@ -4,22 +4,11 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace PacMan
 {
-    public class Wall : GameObject
+    public class Wall : MazeTile
     {
-        private Texture2D _texture;
-
-        public Wall(Vector2 position, int size, Texture2D texture) : base(position, size, size)
+        public Wall(Vector2 position, int size, Texture2D texture, Rectangle sourceBounds)
+            : base(position, size, texture, sourceBounds)
         {
-            _texture = texture;
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-        }
-
-        public override void Draw(SpriteBatch spriteBatch)
-        {
-            spriteBatch.Draw(_texture, Bounds, Color.DarkRed);
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -10,10 +9,12 @@ namespace PacMan
     {
         private const int TileSize = 24;
 
-        private Texture2D _pixel;
-        private Texture2D _mazePathTexture;
+        private const int SourceTileSize = 4;
+        private Texture2D _mazeTexture;
         private Vector2 _origin;
+        private Texture2D _pixel;
 
+        public List<MazeTile> Tiles { get; private set; }
         public List<Wall> Walls { get; private set; }
         public List<Pellet> Pellets { get; private set; }
         private readonly List<Point> _portals = new();
@@ -43,12 +44,13 @@ namespace PacMan
             "###################"
         };
 
-        public Maze(Texture2D pixel, Texture2D mazePathTexture, Vector2 origin)
+        public Maze(Texture2D mazeTexture, Texture2D pixel, Vector2 origin)
         {
-            _pixel = pixel;
-            _mazePathTexture = mazePathTexture;
+            _mazeTexture = mazeTexture;
             _origin = origin;
+            _pixel = pixel;
 
+            Tiles = new List<MazeTile>();
             Walls = new List<Wall>();
             Pellets = new List<Pellet>();
 
@@ -62,22 +64,28 @@ namespace PacMan
                 for (int x = 0; x < _map[y].Length; x++)
                 {
                     Vector2 position = new Vector2(_origin.X + x * TileSize, _origin.Y + y * TileSize);
+                    Rectangle sourceBounds = new Rectangle(x * SourceTileSize, y * SourceTileSize, SourceTileSize, SourceTileSize);
 
                     if (_map[y][x] == '#')
                     {
-                        Walls.Add(new Wall(position, TileSize, _pixel));
-                    }
-                    else if (_map[y][x] == '.')
-                    {
-                        Pellets.Add(new NormalPellet(position + new Vector2(9, 9), _pixel));
-                    }
-                    else if (_map[y][x] == 'o')
-                    {
-                        Pellets.Add(new SpecialPellet(position + new Vector2(6, 6), _pixel));
+                        Wall wall = new Wall(position, TileSize, _mazeTexture, sourceBounds);
+                        Tiles.Add(wall);
+                        Walls.Add(wall);
                     }
                     else if (_map[y][x] == 'P')
                     {
+                        PortalTile portal = new PortalTile(position, _mazeTexture, sourceBounds);
+                        Tiles.Add(portal);
                         _portals.Add(new Point(x, y));
+                    }
+                    else
+                    {
+                        Tiles.Add(new FloorTile(position, _mazeTexture, sourceBounds));
+
+                        if (_map[y][x] == '.')
+                            Pellets.Add(new NormalPellet(position + new Vector2(9, 9), _pixel));
+                        else if (_map[y][x] == 'o')
+                            Pellets.Add(new SpecialPellet(position + new Vector2(6, 6), _pixel));
                     }
                 }
             }
@@ -139,17 +147,15 @@ namespace PacMan
             return position;
         }
 
-        public bool CanMove(Rectangle bounds)
+        public bool IsCollidingWithWall(GameObject gameObject)
         {
             foreach (Wall wall in Walls)
             {
-                if (bounds.Intersects(wall.Bounds))
-                {
-                    return false;
-                }
+                if (gameObject.IsCollidingWith(wall))
+                    return true;
             }
 
-            return true;
+            return false;
         }
         public bool TryTeleport(ref Vector2 position, int width, int height, Vector2 direction)
         {
@@ -200,13 +206,8 @@ namespace PacMan
         }
         public void Draw(SpriteBatch spriteBatch)
         {
-            Rectangle mazeBounds = new Rectangle((int)_origin.X, (int)_origin.Y, _map[0].Length * TileSize, _map.Length * TileSize);
-
-            // Draw the complete 76x84 image across the 456x504 maze.
-            spriteBatch.Draw(_mazePathTexture, mazeBounds, Color.White);
-
-            foreach (Wall wall in Walls)
-                wall.Draw(spriteBatch);
+            foreach (MazeTile tile in Tiles)
+                tile.Draw(spriteBatch);
 
             foreach (Pellet pellet in Pellets)
             {

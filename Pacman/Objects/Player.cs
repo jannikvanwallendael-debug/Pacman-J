@@ -117,9 +117,12 @@ namespace PacMan
 
             Vector2 testPosition = Position + direction * 2f;
 
-            Rectangle testBounds = new Rectangle((int)testPosition.X, (int)testPosition.Y, Width, Height);
+            Vector2 originalPosition = Position;
+            Position = testPosition;
+            bool canMove = !maze.IsCollidingWithWall(this);
+            Position = originalPosition;
 
-            return maze.CanMove(testBounds);
+            return canMove;
         }
 
         private void Move(GameTime gameTime, Maze maze)
@@ -130,12 +133,11 @@ namespace PacMan
 
             Vector2 nextPosition = Position + _direction * distance;
 
-            Rectangle nextBounds = new Rectangle((int)nextPosition.X, (int)nextPosition.Y, Width, Height);
+            Vector2 oldPosition = Position;
+            Position = nextPosition;
 
-            if (maze.CanMove(nextBounds))
+            if (!maze.IsCollidingWithWall(this))
             {
-                Position = nextPosition;
-
                 Vector2 teleportedPosition = Position;
 
                 if (maze.TryTeleport(ref teleportedPosition, Width, Height, _direction))
@@ -145,6 +147,8 @@ namespace PacMan
             }
             else
             {
+                Position = oldPosition;
+
                 // Stop exactly on the current tile.
                 Position = maze.SnapToGrid(Position, Width, Height);
 

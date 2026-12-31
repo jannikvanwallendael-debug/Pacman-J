@@ -19,6 +19,11 @@ namespace PacMan
             }
         }
 
+        public bool IsCollidingWith(GameObject other)
+        {
+            return Bounds.Intersects(other.Bounds);
+        }
+
         public GameObject(Vector2 position, int width, int height)
         {
             Position = position;
